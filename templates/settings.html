@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Ajustes{% endblock %}
+{% block content %}
+<section class="card narrow">
+<h1>Ajustes</h1>
+<p>Cuenta de <strong>{{ current_user.username }}</strong></p>
+<p>Hora local de Santiago de Chile</p>
+<form method="post">{{ token() }}
+<label for="theme">Tema</label>
+<select name="theme" id="theme">{% for value,label in [('system','Usar el del dispositivo'),('light','Claro'),('dark','Oscuro')] %}
+<option value="{{ value }}" {% if current_user.theme==value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+<button class="primary wide">Guardar cambios</button></form>
+<form action="/logout" method="post">{{ token() }}<button class="wide">Cerrar sesión</button></form>
+</section>
+{% endblock %}

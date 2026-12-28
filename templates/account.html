@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% set title = "Crear cuenta" if register else "Iniciar sesión" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="card narrow">
+<img src="/static/logo.svg" alt="" width="48" height="48">
+<h1>{{ title }}</h1>
+<form method="post">{{ token() }}
+{% for field,label,type,auto in [('username','Usuario','text','username'),('email','Correo electrónico','email','email'),('password','Contraseña','password','new-password' if register else 'current-password')] if field!='email' or register %}
+<label for="{{ field }}">{{ label }}</label>
+<input id="{{ field }}" name="{{ field }}" type="{{ type }}" autocomplete="{{ auto }}" required
+{% if type!='password' %}value="{{ request.form.get(field,'') }}"{% endif %}
+{% if field in errors %}aria-invalid="true" aria-describedby="{{ field }}-error"{% endif %}>
+{% if field in errors %}<small role="alert" id="{{ field }}-error">{{ errors[field] }}</small>{% endif %}
+{% endfor %}
+{% if register %}<p>Usa al menos 8 caracteres en tu contraseña. El usuario distingue mayúsculas.</p>{% endif %}
+<button class="primary wide">{{ title }}</button></form>
+{% if not register and config.DEMO_ID %}<form method="post" action="/demo">{{ token() }}<button class="wide">Explorar demo como Luna {{ icon('right') }}</button></form>{% endif %}
+<p><a href="{{ '/login' if register else '/register' }}">{{ 'Ya tengo cuenta' if register else 'Crear una cuenta' }}</a></p>
+</section>
+{% endblock %}
