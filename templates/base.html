@@ -1,0 +1,30 @@
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="/static/icons.svg#{{ name }}"/></svg>
+{%- endmacro %}
+{% macro token() -%}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{%- endmacro %}
+{% set signed = current_user and current_user.is_authenticated %}
+<!doctype html>
+<html lang="es-CL" data-theme="{{ current_user.theme if signed else 'system' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{% block title %}Hoy{% endblock %} · Habital</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/logo.svg">
+<script defer src="/static/app.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="/"><img src="/static/logo.svg" width="34" height="34" alt="">Habital</a>
+{% if signed %}
+<nav aria-label="Principal">
+{% for path,label,symbol in [('/','Hoy','sun'),('/history','Historial','calendar'),('/settings','Ajustes','gear')] %}
+<a href="{{ path }}" {% if request.path == path %}aria-current="page"{% endif %}>{{ icon(symbol) }}{{ label }}</a>
+{% endfor %}
+</nav>
+<a class="profile" href="/settings" aria-label="Cuenta de {{ current_user.username }}"><b>{{ current_user.username[:1]|upper }}</b><span>{{ current_user.username }}</span></a>
+{% endif %}
+</div></header>
+<div id="message" role="status" aria-live="polite">{% for message in get_flashed_messages() %}{{ message }}{% endfor %}</div>
+<main class="wrap" id="main">{% block content %}{% endblock %}</main>
+</body></html>
