@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% set title = 'Editar hábito' if habit else 'Nuevo hábito' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="card narrow">
+<a href="{{ url_for('habits.home',view=view,q=q) }}">← Mis hábitos</a>
+<h1>{{ title }}</h1>
+<form method="post">{{ token() }}
+<label for="name">Nombre</label>
+<input id="name" name="name" maxlength="100" required value="{{ request.form.get('name',habit.name or '') }}" {% if error %}aria-describedby="issue"{% endif %}>
+<label for="description">Descripción (opcional)</label>
+<textarea id="description" rows="3" maxlength="{{ [500,(habit.description or '')|length]|max }}" name="description" {% if error %}aria-describedby="issue"{% endif %}>{{ request.form.get('description',habit.description or '') }}</textarea>
+{% if error %}<p id="issue" role="alert">{{ error }}</p>{% endif %}
+<button class="primary wide">{{ 'Guardar cambios' if habit else 'Crear hábito' }}</button>
+</form>
+{% if habit %}
+{% set archived = habit.archived %}
+<form method="post" action="{{ url_for('habits.change',key=habit.id,operation='restore' if archived else 'archive',view=view,q=q) }}">{{ token() }}
+<button class="wide">{{ icon('archive') }} {{ 'Restaurar' if archived else 'Archivar' }} hábito</button></form>
+<p>Al archivar conservas el historial y puedes restaurar tu hábito cuando quieras.</p>
+<details><summary>Eliminar hábito</summary>
+<p>¿Eliminar «{{ habit.name }}» y todo su historial? Esta acción es permanente.</p>
+<form method="post" action="/{{ habit.id }}/delete">{{ token() }}
+<button class="danger wide" name="confirm" value="{{ habit.name }}">Sí, eliminar definitivamente</button></form></details>
+{% endif %}
+</section>
+{% endblock %}

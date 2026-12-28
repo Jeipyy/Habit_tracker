@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Historial{% endblock %}
+{% block content %}
+{% set symbols={'Completado':'✓','Omitido':'×','Pendiente':'○','Futuro':'·','No aplica':'–','Sin datos':'?'} %}
+<section class="history">
+<div class="heading"><h1>Historial</h1><a href="/">Volver a Hoy</a></div>
+{% if habit %}
+<form class="choose"><label for="habit">Hábito</label><select name="habit" id="habit">{% for h in habits %}<option value="{{ h.id }}" {% if h.id==habit.id %}selected{% endif %}>{{ h.name }}{{ ' (archivado)' if h.archived }}</option>{% endfor %}</select>
+<input type="hidden" name="day" value="{{ day }}"><button>Ver</button></form>
+<p>Racha actual · <strong>{{ habit.streak }} {{ 'día' if habit.streak==1 else 'días' }}</strong>{{ ' (falta hoy)' if not habit.archived and g.today not in habit.days }} &nbsp; Mejor · <strong>{{ habit.best }} {{ 'día' if habit.best==1 else 'días' }}</strong></p>
+<div class="card month">
+<div class="heading"><a href="?habit={{ habit.id }}&day={{ previous }}" aria-label="Mes anterior">{{ icon('left') }}</a><h2>{{ months[day.month-1]|capitalize }} {{ day.year }}</h2><a href="?habit={{ habit.id }}&day={{ following }}" aria-label="Mes siguiente">{{ icon('right') }}</a></div>
+<div class="calendar">
+{% for name in weekdays %}<b>{{ name[:3]|capitalize }}</b>{% endfor %}
+{% for i in range(offset) %}<span></span>{% endfor %}
+{% for d,state in states.items() %}
+<a href="?habit={{ habit.id }}&day={{ d }}" aria-label="{{ d.day }} de {{ months[d.month-1] }}, {{ state }}" data-state="{{ state }}" {% if d==day %}aria-current="date"{% endif %}>{{ d.day }}<strong>{{ symbols[state] }}</strong></a>
+{% endfor %}</div>
+<h3>{{ weekdays[day.weekday()]|capitalize }} {{ day.day }} de {{ months[day.month-1] }} · {{ states[day] }}</h3>
+<div class="legend">{% for label,sign in symbols.items() %}<span>{{ sign }} {{ label }}</span>{% endfor %}</div>
+</div>
+{% if habit.legacy_streak is not none %}<p>Contador anterior sin verificar · {{ habit.legacy_streak }}. No suma días a la racha.</p>{% endif %}
+{% else %}<p>Todavía no tienes hábitos.</p><a href="/new">Nuevo hábito</a>{% endif %}
+</section>
+{% endblock %}
